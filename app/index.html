@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick, contributor-friendly view of team projects and their latest progress.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <p class="page-header__eyebrow">Team workspace</p>
+      <h1>Project Pulse</h1>
+      <p>A clear snapshot of what the team is building and where contributors can help.</p>
+    </header>
+
+    <main class="dashboard">
+      <section class="dashboard__intro" aria-labelledby="projects-heading">
+        <div>
+          <p class="dashboard__eyebrow">The latest</p>
+          <h2 id="projects-heading">Team projects</h2>
+        </div>
+        <p class="dashboard__hint">Status, ownership, and recent activity at a glance.</p>
+      </section>
+
+      <p id="dashboard-message" class="dashboard__message" role="status" aria-live="polite">
+        Loading projects…
+      </p>
+      <section id="project-list" class="dashboard__projects" aria-label="Projects" hidden></section>
+    </main>
+
+    <script>
+      const message = document.querySelector("#dashboard-message");
+      const projectList = document.querySelector("#project-list");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority", "summary"];
+
+      function createTextElement(tagName, className, text) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const header = document.createElement("header");
+        header.className = "project-card__header";
+        const title = createTextElement("h3", "project-card__name", project.name);
+        const owner = createTextElement("p", "project-card__owner", `Owned by ${project.owner}`);
+        header.append(title, owner);
+
+        const meta = document.createElement("div");
+        meta.className = "project-card__meta";
+        meta.append(
+          createTextElement("span", "status-badge", `Status: ${project.status}`),
+          createTextElement("span", "priority-badge", `Priority: ${project.priority}`)
+        );
+
+        const activity = document.createElement("p");
+        activity.className = "project-card__activity";
+        const activityLabel = createTextElement("span", "project-card__label", "Recent activity");
+        activity.append(activityLabel, document.createTextNode(project.recentActivity));
+
+        const summary = document.createElement("p");
+        summary.className = "project-card__summary";
+        const summaryLabel = createTextElement("span", "project-card__label", "Contributor summary");
+        summary.append(summaryLabel, document.createTextNode(project.summary));
+
+        card.append(header, meta, activity, summary);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+
+          if (data.projects.length === 0) {
+            message.textContent = "There are no projects to show yet.";
+            return;
+          }
+
+          const projects = data.projects.map((project) => {
+            if (!project || requiredFields.some((field) => typeof project[field] !== "string")) {
+              throw new Error("A project is missing one or more required text fields.");
+            }
+            return project;
+          });
+
+          const fragment = document.createDocumentFragment();
+          projects.forEach((project) => fragment.append(createProjectCard(project)));
+          projectList.append(fragment);
+          projectList.hidden = false;
+          message.hidden = true;
+        } catch (error) {
+          message.textContent = "Projects could not be loaded. Please try again later.";
+          message.setAttribute("role", "alert");
+          message.setAttribute("aria-live", "assertive");
+          console.error("Unable to load Project Pulse data:", error);
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

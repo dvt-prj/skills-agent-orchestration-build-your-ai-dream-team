@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Community Onboarding",
+      "owner": "Mona Patel",
+      "status": "On track",
+      "recentActivity": "Published the revised contributor welcome guide.",
+      "priority": "High",
+      "summary": "Make the first contribution easier with clear setup steps, friendly examples, and a short path to a first issue."
+    },
+    {
+      "name": "Accessibility Refresh",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "Completed keyboard-navigation checks on the main workflows.",
+      "priority": "High",
+      "summary": "Improve keyboard access, readable contrast, and screen-reader labels across the team's shared tools."
+    },
+    {
+      "name": "Release Notes Hub",
+      "owner": "Sam Rivera",
+      "status": "Needs review",
+      "recentActivity": "Drafted a searchable format for upcoming release notes.",
+      "priority": "Medium",
+      "summary": "Collect release highlights in one place so contributors can quickly find changes and help keep them up to date."
+    },
+    {
+      "name": "Docs Garden",
+      "owner": "Avery Chen",
+      "status": "Planning",
+      "recentActivity": "Collected suggestions for the next documentation tidy-up.",
+      "priority": "Low",
+      "summary": "Keep project documentation useful by finding stale pages, clarifying ownership, and welcoming small improvements."
+    }
+  ]
+}
